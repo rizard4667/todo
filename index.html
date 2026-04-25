@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>ToDo 관리 앱</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <div class="app">
+      <header class="topbar">
+        <div class="brand">
+          <div class="brand__title">ToDo 관리 앱</div>
+          <div class="brand__subtitle" id="todayText">오늘</div>
+        </div>
+
+        <nav class="tabs" aria-label="보기 전환">
+          <button type="button" class="tab tab--active" data-view="list">목록</button>
+          <button type="button" class="tab" data-view="calendar">달력</button>
+        </nav>
+
+        <div class="actions">
+          <button type="button" class="primary" id="addBtn">+ 새로운 할 일 추가하기</button>
+        </div>
+      </header>
+
+      <main class="content">
+        <section class="panel" id="todayPanel" aria-labelledby="todayTitle">
+          <div class="panel__header">
+            <h2 class="panel__title" id="todayTitle">오늘의 할 일</h2>
+            <div class="panel__meta" id="todayCount"></div>
+          </div>
+          <div class="panel__body" id="todayList"></div>
+        </section>
+
+        <section class="panel" id="listView" aria-labelledby="listTitle">
+          <div class="panel__header listHeader">
+            <div class="listHeader__top">
+              <h2 class="panel__title" id="listTitle">할 일 목록</h2>
+              <div class="panel__meta" id="listMeta"></div>
+            </div>
+
+            <div class="listHeader__filters" aria-label="목록 필터">
+              <div class="seg" role="group" aria-label="상태 필터">
+                <button type="button" class="seg__btn seg__btn--active" data-filter-kind="status" data-filter-value="all">전체</button>
+                <button type="button" class="seg__btn" data-filter-kind="status" data-filter-value="active">진행중</button>
+                <button type="button" class="seg__btn" data-filter-kind="status" data-filter-value="done">완료</button>
+              </div>
+
+              <div class="seg" role="group" aria-label="기간 필터">
+                <button type="button" class="seg__btn seg__btn--active" data-filter-kind="range" data-filter-value="all">전체</button>
+                <button type="button" class="seg__btn" data-filter-kind="range" data-filter-value="today">오늘</button>
+                <button type="button" class="seg__btn" data-filter-kind="range" data-filter-value="week">이번 주</button>
+              </div>
+
+              <label class="search" aria-label="검색">
+                <span class="search__icon" aria-hidden="true">⌕</span>
+                <input class="search__input" id="listSearchInput" type="search" placeholder="제목/내용 검색" />
+              </label>
+            </div>
+          </div>
+          <div class="panel__body" id="todoList"></div>
+        </section>
+
+        <section class="panel hidden" id="calendarView" aria-labelledby="calTitle">
+          <div class="panel__header calHeader">
+            <div class="calNav">
+              <button type="button" class="iconBtn calArrow" id="prevMonthBtn" aria-label="이전 달">‹</button>
+              <h2 class="panel__title calTitle" id="calTitle">달력</h2>
+              <button type="button" class="iconBtn calArrow" id="nextMonthBtn" aria-label="다음 달">›</button>
+            </div>
+            <div class="calControls" aria-label="연월 선택">
+              <label class="miniField">
+                <span class="miniField__label">연</span>
+                <select class="miniField__input" id="yearSelect" aria-label="연도 선택"></select>
+              </label>
+              <label class="miniField">
+                <span class="miniField__label">월</span>
+                <select class="miniField__input" id="monthSelect" aria-label="월 선택"></select>
+              </label>
+            </div>
+          </div>
+          <div class="panel__body panel__body--calendarOnly">
+            <div class="calendar" id="calendarGrid" role="grid" aria-label="월간 달력"></div>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <div class="modalOverlay hidden" id="modalOverlay" aria-hidden="true"></div>
+    <div class="modal hidden" id="todoModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <div class="modal__header">
+        <h3 class="modal__title" id="modalTitle">새로운 할 일</h3>
+        <button type="button" class="iconBtn" id="closeModalBtn" aria-label="닫기">✕</button>
+      </div>
+      <form class="modal__body" id="todoForm">
+        <label class="field">
+          <span class="field__label">제목</span>
+          <input class="field__input" id="titleInput" name="title" type="text" maxlength="80" required />
+        </label>
+        <label class="field">
+          <span class="field__label">상세내용</span>
+          <textarea class="field__input field__textarea" id="detailInput" name="detail" rows="5" maxlength="800"></textarea>
+        </label>
+        <label class="field">
+          <span class="field__label">일자</span>
+          <input class="field__input" id="dateInput" name="date" type="date" required />
+        </label>
+
+        <div class="modal__footer">
+          <button type="button" class="ghost" id="cancelBtn">취소</button>
+          <button type="submit" class="primary">저장</button>
+        </div>
+      </form>
+    </div>
+
+    <div class="modal hidden" id="calendarDayModal" role="dialog" aria-modal="true" aria-labelledby="calendarDayModalTitle">
+      <div class="modal__header">
+        <h3 class="modal__title" id="calendarDayModalTitle">날짜</h3>
+        <button type="button" class="iconBtn" id="closeCalendarDayBtn" aria-label="닫기">✕</button>
+      </div>
+      <div class="modal__body modal__body--dayList" id="calendarDayList"></div>
+      <div class="modal__footer calendarDayModal__footer">
+        <button type="button" class="primary calendarDayModal__addBtn" id="calendarDayAddBtn">+ 새로운 할 일 추가하기</button>
+      </div>
+    </div>
+
+    <div class="modal hidden" id="detailModal" role="dialog" aria-modal="true" aria-labelledby="detailTitle">
+      <div class="modal__header">
+        <div>
+          <h3 class="modal__title" id="detailTitle">할 일 상세</h3>
+          <div class="modal__subtitle" id="detailDateText"></div>
+        </div>
+        <button type="button" class="iconBtn" id="closeDetailBtn" aria-label="닫기">✕</button>
+      </div>
+      <div class="modal__body">
+        <div class="detailView" id="detailView">
+          <div class="detailTitle" id="detailTaskTitle"></div>
+          <div class="detailMetaRow">
+            <span class="badge" id="detailStatusBadge"></span>
+          </div>
+          <div class="detailBody" id="detailTaskDetail"></div>
+        </div>
+
+        <form class="detailEdit hidden" id="detailEditForm">
+          <label class="field">
+            <span class="field__label">제목</span>
+            <input class="field__input" id="editTitleInput" type="text" maxlength="80" required />
+          </label>
+          <label class="field">
+            <span class="field__label">상세내용</span>
+            <textarea class="field__input field__textarea" id="editDetailInput" rows="6" maxlength="800"></textarea>
+          </label>
+          <label class="field">
+            <span class="field__label">일자</span>
+            <input class="field__input" id="editDateInput" type="date" required />
+          </label>
+        </form>
+
+        <div class="modal__footer">
+          <button type="button" class="ghost danger" id="detailDeleteBtn">삭제</button>
+          <button type="button" class="ghost" id="detailToggleDoneBtn">완료</button>
+          <button type="button" class="ghost" id="detailEditBtn">수정</button>
+          <button type="button" class="ghost hidden" id="detailCancelEditBtn">수정 취소</button>
+          <button type="button" class="primary hidden" id="detailSaveBtn">저장</button>
+          <button type="button" class="primary" id="detailCloseBtn">닫기</button>
+        </div>
+      </div>
+    </div>
+
+    <script src="./app.js" defer></script>
+  </body>
+</html>
